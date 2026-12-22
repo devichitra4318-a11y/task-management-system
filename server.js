@@ -7,18 +7,7 @@ import errorMiddleware from "./middleware/errormiddleware.js";
 
 const app = express();
 
-// Middleware
 app.use(express.json());
-
-// Connect MongoDB before handling requests
-app.use(async (req, res, next) => {
-  try {
-    await connectDB();
-    next();
-  } catch (error) {
-    next(error);
-  }
-});
 
 // Home route
 app.get("/", (req, res) => {
@@ -31,7 +20,7 @@ app.get("/", (req, res) => {
 // Task routes
 app.use("/api/tasks", taskRoutes);
 
-// Invalid routes
+// Invalid route
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -42,19 +31,22 @@ app.use((req, res) => {
 // Error handling
 app.use(errorMiddleware);
 
-// Start server
+// Start server after connecting to MongoDB
 const PORT = process.env.PORT || 5000;
 
-if (process.env.NODE_ENV !== "production") {
-  connectDB()
-    .then(() => {
-      app.listen(PORT, "0.0.0.0", () => {
-        console.log(`Server running on port ${PORT}`);
-      });
-    })
-    .catch((error) => {
-      console.error("Server startup failed:", error.message);
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server running on port ${PORT}`);
     });
-}
+  } catch (error) {
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
 
 export default app;
