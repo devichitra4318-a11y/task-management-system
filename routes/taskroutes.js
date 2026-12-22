@@ -1,24 +1,33 @@
+
 import express from "express";
 
-import taskController from "../controllers/taskcontroller.js";
+import {
+  createTask,
+  getTasks,
+  getTaskById,
+  updateTask,
+  deleteTask,
+  getTaskStats
+} from "../controllers/taskcontroller.js";
+
 const router = express.Router();
 
 // Create task
-router.post("/", taskController.createTask);
-
-// Task statistics
-router.get("/stats", taskController.getTaskStats);
+router.post("/", createTask);
 
 // Get all tasks
-router.get("/", taskController.getTasks);
+router.get("/", getTasks);
+
+// Get task statistics
+router.get("/stats", getTaskStats);
 
 // Get single task
-router.get("/:id", taskController.getTaskById);
+router.get("/:id", getTaskById);
 
 // Update task
-router.patch("/:id", taskController.updateTask);
+router.put("/:id", updateTask);
 
 // Delete task
-router.delete("/:id", taskController.deleteTask);
+router.delete("/:id", deleteTask);
 
 export default router;
