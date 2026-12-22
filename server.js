@@ -2,7 +2,7 @@
 import "dotenv/config";
 import express from "express";
 import connectDB from "./config/db.js";
-import taskRoutes from "./routes/taskRoutes.js";
+import taskRoutes from "./routes/taskroutes.js";
 import errorMiddleware from "./middleware/errormiddleware.js";
 
 const app = express();
