@@ -1,17 +1,23 @@
+
 import "dotenv/config";
-
 import express from "express";
-
 import connectDB from "./config/db.js";
-
 import taskRoutes from "./routes/taskRoutes.js";
-
 import errorMiddleware from "./middleware/errormiddleware.js";
 
 const app = express();
 
-// Middleware
 app.use(express.json());
+
+// Connect to MongoDB before handling API requests
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 // Home route
 app.get("/", (req, res) => {
@@ -35,20 +41,20 @@ app.use((req, res) => {
 // Error handling
 app.use(errorMiddleware);
 
-// Start server after database connection
-const PORT = process.env.PORT || 5000;
+// Local development only
+if (process.env.NODE_ENV !== "production") {
+  const PORT = process.env.PORT || 5000;
 
-const startServer = async () => {
-  try {
-    await connectDB();
-
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+      });
+    })
+    .catch((error) => {
+      console.error("Server startup failed:", error.message);
     });
-  } catch (error) {
-    console.error("Server startup failed:", error.message);
-    process.exit(1);
-  }
-};
+}
 
-startServer();
+// Export Express app for Vercel
+export default app;
